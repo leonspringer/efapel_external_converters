@@ -42,28 +42,19 @@ An external converter for Efapel Domus40 to Zigbee2MQTT. This information was cr
    - Put your Efapel device into pairing mode (instructions in the device manual: [Efapel Manuals](https://www.manualslib.com/brand/efapel/)).
    - Wait for the device to appear in Zigbee2MQTT.
 
-2. **Find your device's IEEE Address**:
-   - In the Zigbee2MQTT UI, click on your newly paired device.
-   - Look for the IEEE Address field - it will look something like `0x00124b001cdf1234`.
-   - Copy this address.
+2. **Let the converter detect it** - No configuration is needed. Every Domus40 device reports the same model ID (`0110`), so each converter recognises its model by the device's set of Zigbee endpoints:
 
-3. **Add the device to the converter file**:
-   - Open the appropriate converter file for your device model (e.g., `efapel_40218.js` for model 40218).
-   - Find the `EFAPEL_<MODEL>_DEVICES` list at the top of the file.
-   - Add your device's IEEE Address to this list:
-     ```javascript
-     const EFAPEL_40218_DEVICES = [
-       '0x00124b00445566aa',  // Study Wall Switch
-       '0x00124b00445566bb',  // Garage Switch
-       '0x00124b00445566cc',  // Entry Way Switch
-       '0xYOUR_IEEE_ADDRESS', // Your Device (replace with actual address)
-     ];
-     ```
-   - Save the file.
+   | Model | Endpoints |
+   |-------|-----------|
+   | 40213 | 8, 9, 14, 21, 81, 82, 83, 84, 238 |
+   | 40214 | 8, 9, 14, 21, 22, 81, 82, 83, 84, 238 |
+   | 40215 | 8, 9, 14, 25, 81, 82, 83, 84, 238 |
+   | 40218 | 8, 9, 14, 24, 81, 82, 83, 84, 238 |
+   | 40226 | 8, 14, 81, 82, 83, 84, 238 |
 
-4. **Restart Zigbee2MQTT** again to apply the changes.
+   If the device was paired before the converters were installed, restart Zigbee2MQTT (or use "Reconfigure" on the device page) so it gets matched.
 
-5. **Test your device** - You should now be able to see the state of your switch and control it from Home Assistant or Zigbee2MQTT.
+3. **Test your device** - You should now be able to see the state of your switch and control it from Home Assistant or Zigbee2MQTT.
 
 ## Supported Models
 
@@ -80,7 +71,6 @@ If the external converters don't load properly, Zigbee2MQTT will automatically r
 
 **Common reasons and solutions:**
 - **Syntax error in the converter file** - Check for typos or formatting issues in the code
-- **Device IEEE Address not properly formatted** - Ensure addresses follow the format `0x00124b00xxxxxxxx` (with quotes)
 - **Files in wrong directory** - Double-check that files are in `zigbee2mqtt/external_converters/`
 
 **To fix:**
@@ -89,11 +79,13 @@ If the external converters don't load properly, Zigbee2MQTT will automatically r
 3. Check the Zigbee2MQTT logs for specific error messages that explain why the file failed to load
 4. Correct the issue and restart Zigbee2MQTT
 
+### Device Shows as "Unsupported"
+If a paired device isn't picked up by any converter, check its endpoint list. You'll find it on the device's **Clusters** tab in the Zigbee2MQTT UI, or in the device's entry in `zigbee2mqtt/database.db`. If it doesn't exactly match one of the lists in the table above, it may be a model or firmware these converters don't know about yet. Please open an issue with the model number and endpoint list.
+
 ## Issues
 
 I need help with the following aspects of these external converters:
 
-- Device fingerprinting by IEEE Address is not ideal. Grouping them by model would be better.
 - Some of these devices have energy monitoring included, which is currently not supported.
 
 

@@ -1,12 +1,3 @@
-// ===== USER EDITABLE DEVICE LIST =====
-// Add or remove IEEE addresses for EFAPEL 40214 devices here
-const EFAPEL_40214_DEVICES = [
-  '0x00124b00ddeeff00', // Hallway Lights
-  '0x00124b00ddeeff01', // Guest Bedroom
-  '0x00124b00ddeeff02', // Bathroom Lights
-];
-// ===== END USER EDITABLE SECTION =====
-
 const fz = require('zigbee-herdsman-converters/converters/fromZigbee');
 const tz = require('zigbee-herdsman-converters/converters/toZigbee');
 const exposes = require('zigbee-herdsman-converters/lib/exposes');
@@ -21,7 +12,7 @@ const fzLocal = {
   efapel_raw_cluster: {
     cluster: 61440, // 0xF000 - proprietary cluster
     type: ['raw'],
-    convert: (model, msg, publish, options, meta) => {
+    convert: (model, msg, publish, options) => {
       // Handle incoming raw messages from physical switch operations
       const data = msg.data;
       
@@ -101,11 +92,8 @@ const fzLocal = {
 
 
 const definition = {
-  fingerprint: EFAPEL_40214_DEVICES.map(ieeeAddr => ({
-    endpoint: "8", 
-    modelID: '0110', 
-    ieeeAddr: new RegExp(`^${ieeeAddr}$`)
-  })),
+  // Full endpoint fingerprint: 40214 (2-circuit switch) has exactly [8,9,14,21,22,81,82,83,84,238]
+  fingerprint: [{modelID: '0110', endpoints: [{ID:8},{ID:9},{ID:14},{ID:21},{ID:22},{ID:81},{ID:82},{ID:83},{ID:84},{ID:238}]}],
   model: "40214",
   vendor: "EFAPEL-Domus40",
   description: "2 Circuit Switch Metering D40",
@@ -113,21 +101,20 @@ const definition = {
     e.switch().withEndpoint('circuit_1'),
     e.switch().withEndpoint('circuit_2'),
   ],
-  fromZigbee: [
-    fz.livolo_switch_state, 
-    fz.livolo_switch_state_raw, 
-    fz.livolo_new_switch_state_4gang,
-    fzLocal.efapel_raw_cluster,
-  ],
-  toZigbee: [tz.light_onoff_brightness, tz.livolo_socket_switch_on_off],
-  // toZigbee: [tz.light_onoff_brightness], //working
+  fromZigbee: [fzLocal.efapel_raw_cluster],
+  toZigbee: [tz.on_off],
   endpoint: (device) => {
       return {circuit_1: 21, circuit_2: 22};
   },
   configure: async (device, coordinatorEndpoint, logger) => {
-    const endpoint = device.getEndpoint(21);
-    const options = {transactionSequenceNumber: 0, srcEndpoint: 8, disableResponse: true, disableRecovery: true};
-    await endpoint.command('genOnOff', 'toggle', {}, options);
+    try {
+      const ep21 = device.getEndpoint(21);
+      const ep22 = device.getEndpoint(22);
+      if (ep21) await reporting.bind(ep21, coordinatorEndpoint, ['genOnOff']);
+      if (ep22) await reporting.bind(ep22, coordinatorEndpoint, ['genOnOff']);
+    } catch (e) {
+      // Ignore - device may not support standard binding
+    }
   }
 
 };

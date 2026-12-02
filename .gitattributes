@@ -1,0 +1,4 @@
+# Keep LF line endings everywhere (repo and working tree), regardless of
+# the local core.autocrlf setting, so files behave the same on Linux, macOS
+# and Windows (e.g. when copied into a Home Assistant / Zigbee2MQTT install).
+* text=auto eol=lf

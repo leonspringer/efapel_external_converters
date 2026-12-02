@@ -1,11 +1,4 @@
-// ===== USER EDITABLE DEVICE LIST =====
-// Add or remove IEEE addresses for EFAPEL 40218 devices here
-const EFAPEL_40218_DEVICES = [
-  '0x00124b00445566aa', // Study Wall Switch
-  '0x00124b00445566bb', // Garage Switch
-  '0x00124b00445566cc', // Entry Way Switch
-];
-// ===== END USER EDITABLE SECTION =====
+// No device list needed - matched automatically by endpoint profile
 
 const fz = require('zigbee-herdsman-converters/converters/fromZigbee');
 const tz = require('zigbee-herdsman-converters/converters/toZigbee');
@@ -86,11 +79,8 @@ const fzLocal = {
 
 
 const definition = {
-  fingerprint: EFAPEL_40218_DEVICES.map(ieeeAddr => ({
-    endpoint: "8", 
-    modelID: '0110', 
-    ieeeAddr: new RegExp(`^${ieeeAddr}$`)
-  })),
+  // Full endpoint fingerprint: 40218 (blinds/cover) has exactly [8,9,14,24,81,82,83,84,238]
+  fingerprint: [{modelID: '0110', endpoints: [{ID:8},{ID:9},{ID:14},{ID:24},{ID:81},{ID:82},{ID:83},{ID:84},{ID:238}]}],
   model: "40218",
   vendor: "EFAPEL-Domus40",
   description: "Blinds Command Metering D40",

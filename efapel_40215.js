@@ -1,10 +1,4 @@
-// ===== USER EDITABLE DEVICE LIST =====
-// Add or remove IEEE addresses for EFAPEL 40215 devices here
-const EFAPEL_40215_DEVICES = [
-  '0x00124b00112233ff', // Front Porch Light
-  '0x00124b00112233ee', // Dining Room Lights
-];
-// ===== END USER EDITABLE SECTION =====
+// No device list needed - matched automatically by endpoint profile
 
 const fz = require('zigbee-herdsman-converters/converters/fromZigbee');
 const tz = require('zigbee-herdsman-converters/converters/toZigbee');
@@ -79,11 +73,8 @@ const fzLocal = {
 };
 
 const definition = {
-  fingerprint: EFAPEL_40215_DEVICES.map(ieeeAddr => ({
-    endpoint: "8", 
-    modelID: '0110', 
-    ieeeAddr: new RegExp(`^${ieeeAddr}$`)
-  })),
+  // Full endpoint fingerprint: 40215 (electronic dimmer) has exactly [8,9,14,25,81,82,83,84,238]
+  fingerprint: [{modelID: '0110', endpoints: [{ID:8},{ID:9},{ID:14},{ID:25},{ID:81},{ID:82},{ID:83},{ID:84},{ID:238}]}],
   model: "40215/40415",
   vendor: "EFAPEL-Domus40",
   description: "Electronic Dimmer 250Va Rlc Metering D40",

@@ -1,11 +1,4 @@
-// ===== USER EDITABLE DEVICE LIST =====
-// Add or remove IEEE addresses for EFAPEL 40226 devices here
-const EFAPEL_40226_DEVICES = [
-  '0x00124b00778899aa', // Backyard Lights
-  '0x00124b00778899bb', // Patio Switch
-  '0x00124b00778899cc', // Outdoor Sconce
-];
-// ===== END USER EDITABLE SECTION =====
+// No device list needed - matched automatically by endpoint profile
 
 const fz = require('zigbee-herdsman-converters/converters/fromZigbee');
 const tz = require('zigbee-herdsman-converters/converters/toZigbee');
@@ -36,11 +29,8 @@ const fzLocal = {
 };
 
 const definition = {
-  fingerprint: EFAPEL_40226_DEVICES.map(ieeeAddr => ({
-    endpoint: "8", 
-    modelID: '0110', 
-    ieeeAddr: new RegExp(`^${ieeeAddr}$`)
-  })),
+  // Full endpoint fingerprint: 40226 (4-gang push button) has exactly [8,14,81,82,83,84,238] - notably no ep9
+  fingerprint: [{modelID: '0110', endpoints: [{ID:8},{ID:14},{ID:81},{ID:82},{ID:83},{ID:84},{ID:238}]}],
   model: "40226",
   vendor: "EFAPEL-Domus40",
   description: "4-Gang Push Button D40",
